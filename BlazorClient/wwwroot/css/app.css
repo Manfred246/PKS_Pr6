@@ -1,0 +1,324 @@
+:root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --panel-soft: #f9fafb;
+    --text: #18212f;
+    --muted: #687386;
+    --line: #dde3ea;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --danger: #dc2626;
+    --shadow: 0 18px 45px rgba(24, 33, 47, 0.08);
+}
+
+html,
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+h1:focus {
+    outline: none;
+}
+
+a,
+.btn-link {
+    color: var(--accent);
+}
+
+.store-page {
+    margin: 0 auto;
+    max-width: 1060px;
+}
+
+.products-header {
+    align-items: center;
+    display: flex;
+    gap: 18px;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.products-header h1 {
+    font-size: 2.15rem;
+    font-weight: 750;
+    line-height: 1.05;
+    margin: 0;
+}
+
+.eyebrow {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.theme-toggle {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text);
+    font-weight: 650;
+    min-width: 92px;
+    padding: 9px 16px;
+}
+
+.product-form-panel,
+.products-list-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.product-form-panel {
+    margin-bottom: 18px;
+    padding: 20px;
+}
+
+.products-list-panel {
+    overflow: hidden;
+}
+
+.product-form-panel h2,
+.products-list-panel h2 {
+    font-size: 1.05rem;
+    font-weight: 750;
+    margin-bottom: 16px;
+}
+
+.form-row {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr 1fr;
+}
+
+.form-label {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 650;
+}
+
+.form-control {
+    border-color: var(--line);
+    border-radius: 7px;
+    min-height: 42px;
+}
+
+.form-control:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.14);
+}
+
+.btn {
+    border-radius: 7px;
+    font-weight: 650;
+}
+
+.btn-primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.form-actions,
+.table-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.list-heading {
+    align-items: center;
+    background: var(--panel-soft);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 20px;
+}
+
+.list-heading h2 {
+    margin: 0;
+}
+
+.list-heading span {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.products-table {
+    margin-bottom: 0;
+}
+
+.products-table th {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 750;
+    text-transform: uppercase;
+}
+
+.products-table th,
+.products-table td {
+    padding: 14px 20px;
+}
+
+.products-table td:first-child {
+    min-width: 240px;
+}
+
+.products-table td:first-child span {
+    color: var(--muted);
+    display: block;
+    font-size: 0.9rem;
+    margin-top: 3px;
+}
+
+.empty-state {
+    color: var(--muted);
+    margin: 0;
+    padding: 22px 20px;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #22c55e;
+}
+
+.invalid {
+    outline: 1px solid var(--danger);
+}
+
+.validation-message {
+    color: var(--danger);
+    font-size: 0.86rem;
+    margin-top: 4px;
+}
+
+body.dark-theme {
+    --bg: #111827;
+    --panel: #192231;
+    --panel-soft: #151d2a;
+    --text: #eef2f7;
+    --muted: #a4afbf;
+    --line: #2f3b4d;
+    --accent: #60a5fa;
+    --accent-hover: #93c5fd;
+    --shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+}
+
+body.dark-theme .form-control {
+    background: #111827;
+    color: var(--text);
+}
+
+body.dark-theme .table {
+    --bs-table-bg: var(--panel);
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--line);
+}
+
+body.dark-theme .btn-outline-primary {
+    --bs-btn-color: #93c5fd;
+    --bs-btn-border-color: #3b82f6;
+    --bs-btn-hover-bg: #2563eb;
+    --bs-btn-hover-border-color: #2563eb;
+}
+
+#blazor-error-ui {
+    background: #fff7d6;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    color: #1f2937;
+    display: none;
+    left: 0;
+    padding: 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+.blazor-error-boundary {
+    background: #b91c1c;
+    color: white;
+    padding: 1rem;
+}
+
+.blazor-error-boundary::after {
+    content: "An error has occurred.";
+}
+
+.loading-progress {
+    display: block;
+    height: 8rem;
+    margin: 20vh auto 1rem auto;
+    position: relative;
+    width: 8rem;
+}
+
+.loading-progress circle {
+    fill: none;
+    stroke: #d7dde5;
+    stroke-width: 0.6rem;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+}
+
+.loading-progress circle:last-child {
+    stroke: var(--accent);
+    stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+    transition: stroke-dasharray 0.05s ease-in-out;
+}
+
+.loading-progress-text {
+    font-weight: 700;
+    inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
+    position: absolute;
+    text-align: center;
+}
+
+.loading-progress-text::after {
+    content: var(--blazor-load-percentage-text, "Loading");
+}
+
+code {
+    color: #be185d;
+}
+
+@media (max-width: 720px) {
+    .products-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .theme-toggle {
+        width: 100%;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions,
+    .table-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .products-table th,
+    .products-table td {
+        padding: 12px 14px;
+    }
+}

@@ -1,0 +1,270 @@
+@page "/"
+@inject HttpClient Http
+@inject IJSRuntime Js
+
+<PageTitle>Товары интернет-магазина</PageTitle>
+
+<div class="store-page">
+    <header class="products-header">
+        <div>
+            <p class="eyebrow">PKS Store</p>
+            <h1>Товары</h1>
+        </div>
+        <button class="theme-toggle" type="button" @onclick="ToggleTheme">
+            @(isDarkTheme ? "Светлая" : "Темная")
+        </button>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+
+    <section class="product-form-panel">
+        <h2>@(isEditing ? "Редактировать товар" : "Новый товар")</h2>
+
+        <EditForm Model="formModel" OnValidSubmit="SaveProductAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="mb-3">
+                <label class="form-label" for="name">Название</label>
+                <InputText id="name" class="form-control" @bind-Value="formModel.Name" />
+                <ValidationMessage For="@(() => formModel.Name)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="description">Описание</label>
+                <InputTextArea id="description" class="form-control" @bind-Value="formModel.Description" rows="4" />
+                <ValidationMessage For="@(() => formModel.Description)" />
+            </div>
+
+            <div class="form-row">
+                <div class="mb-3">
+                    <label class="form-label" for="price">Цена</label>
+                    <InputNumber id="price" class="form-control" @bind-Value="formModel.Price" />
+                    <ValidationMessage For="@(() => formModel.Price)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="stock">Количество</label>
+                    <InputNumber id="stock" class="form-control" @bind-Value="formModel.Stock" />
+                    <ValidationMessage For="@(() => formModel.Stock)" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit" disabled="@isBusy">
+                    @(isEditing ? "Сохранить" : "Добавить товар")
+                </button>
+                @if (isEditing)
+                {
+                    <button class="btn btn-outline-secondary" type="button" @onclick="ResetForm" disabled="@isBusy">
+                        Отмена
+                    </button>
+                }
+            </div>
+        </EditForm>
+    </section>
+
+    <section class="products-list-panel">
+        <div class="list-heading">
+            <h2>Каталог</h2>
+            <span>@products.Count шт.</span>
+        </div>
+
+        @if (isLoading)
+        {
+            <p class="empty-state">Загрузка товаров...</p>
+        }
+        else if (products.Count == 0)
+        {
+            <p class="empty-state">Товары пока не добавлены.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle products-table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Цена</th>
+                            <th>Остаток</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in products)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@product.Name</strong>
+                                    @if (!string.IsNullOrWhiteSpace(product.Description))
+                                    {
+                                        <span>@product.Description</span>
+                                    }
+                                </td>
+                                <td>@product.Price.ToString("N2") руб.</td>
+                                <td>@product.Stock</td>
+                                <td class="table-actions">
+                                    <button class="btn btn-sm btn-outline-primary" type="button" @onclick="() => EditProduct(product)">
+                                        Изменить
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" type="button" @onclick="() => DeleteProductAsync(product)" disabled="@isBusy">
+                                        Удалить
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private const string ThemeStorageKey = "pks-pr6-theme";
+
+    private readonly List<Product> products = [];
+    private Product formModel = new();
+    private bool isBusy;
+    private bool isDarkTheme;
+    private bool isEditing;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProductsAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var savedTheme = await Js.InvokeAsync<string?>("productStore.getTheme", ThemeStorageKey);
+        isDarkTheme = savedTheme == "dark";
+        await ApplyThemeAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = null;
+            products.Clear();
+
+            var loadedProducts = await Http.GetFromJsonAsync<List<Product>>("api/products");
+            if (loadedProducts is not null)
+            {
+                products.AddRange(loadedProducts);
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Не удалось загрузить товары: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task SaveProductAsync()
+    {
+        try
+        {
+            isBusy = true;
+            errorMessage = null;
+
+            var response = isEditing
+                ? await Http.PutAsJsonAsync($"api/products/{formModel.Id}", formModel)
+                : await Http.PostAsJsonAsync("api/products", formModel);
+
+            response.EnsureSuccessStatusCode();
+            ResetForm();
+            await LoadProductsAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Не удалось сохранить товар: {ex.Message}";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void EditProduct(Product product)
+    {
+        isEditing = true;
+        formModel = new Product
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Description = product.Description,
+            Price = product.Price,
+            Stock = product.Stock,
+            CreatedAt = product.CreatedAt
+        };
+    }
+
+    private async Task DeleteProductAsync(Product product)
+    {
+        var confirmed = await Js.InvokeAsync<bool>(
+            "confirm",
+            $"Удалить товар \"{product.Name}\"?");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            isBusy = true;
+            errorMessage = null;
+            var response = await Http.DeleteAsync($"api/products/{product.Id}");
+            response.EnsureSuccessStatusCode();
+
+            if (formModel.Id == product.Id)
+            {
+                ResetForm();
+            }
+
+            await LoadProductsAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Не удалось удалить товар: {ex.Message}";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void ResetForm()
+    {
+        isEditing = false;
+        formModel = new Product();
+    }
+
+    private async Task ToggleTheme()
+    {
+        isDarkTheme = !isDarkTheme;
+        await ApplyThemeAsync();
+        await Js.InvokeVoidAsync("productStore.setTheme", ThemeStorageKey, isDarkTheme ? "dark" : "light");
+    }
+
+    private async Task ApplyThemeAsync()
+    {
+        await Js.InvokeVoidAsync("productStore.setDarkTheme", isDarkTheme);
+    }
+}
